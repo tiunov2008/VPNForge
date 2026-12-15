@@ -16,7 +16,7 @@ What it does:
 
 - installs Docker, nginx, acme.sh, enables BBR;
 - ufw: 22, 80, 443/tcp+udp, 8443, 2040/tcp+udp, 2222 only from the panel IP;
-- Let's Encrypt cert (acme.sh, ec-256, auto-renew) in `/var/lib/xray/cert`;
+- Let's Encrypt cert (acme.sh, ec-384, auto-renew) in `/var/lib/xray/cert`;
 - nginx decoy site (login form) on `unix:/dev/shm/nginx.sock` for the Xray fallback,
   XHTTP at `/290c7a8e` -> 127.0.0.1:3333, gRPC at `/g7k2m9/` -> 127.0.0.1:3334,
   TLS selfsteal site on 127.0.0.1:9443 for Reality on 8443;
@@ -26,4 +26,6 @@ What it does:
 After that apply `config-profile-tls.json` (fill in the Reality private key and
 short IDs) to the node in the panel.
 
-The script is safe to re-run: it rewrites configs and keeps an existing certificate.
+On rerun, the script rewrites configs and reuses the existing certificate if
+acme.sh skips renewal (exit 2). Other issuance errors stop the installer before
+`--install-cert`.

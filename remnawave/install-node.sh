@@ -96,7 +96,14 @@ if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
 fi
 ACME="$HOME/.acme.sh/acme.sh"
 "$ACME" --set-default-ca --server letsencrypt
-"$ACME" --issue -d "$DOMAIN" -w /var/www/html --keylength ec-256 || true
+"$ACME" --issue -d "$DOMAIN" -w /var/www/html --keylength ec-384 || {
+  rc=$?
+  # acme.sh returns 2 (RENEW_SKIP) when the existing certificate is not due.
+  if [ "$rc" -ne 2 ]; then
+    echo "Certificate issuance failed for $DOMAIN (acme.sh exit $rc)." >&2
+    exit "$rc"
+  fi
+}
 "$ACME" --install-cert -d "$DOMAIN" --ecc \
   --fullchain-file "$CERT_DIR/fullchain.pem" \
   --key-file "$CERT_DIR/privkey.pem" \
